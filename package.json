@@ -1,0 +1,26 @@
+{
+  "name": "xml-to-json-parser-api",
+  "version": "1.0.0",
+  "description": "Node/Express REST API with a custom XML parser (no XML libs) converting XML to JSON.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js"
+  },
+  "keywords": [
+    "xml",
+    "json",
+    "parser",
+    "express",
+    "rest-api"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7"
+  }
+}

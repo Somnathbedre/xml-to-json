@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>XML to JSON Converter</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+
+<body>
+  <div class="container">
+    <div class="title">
+      <span class="badge">Custom XML Parser</span>
+      <h1>XML → JSON Converter</h1>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h3>Upload XML</h3>
+        <div class="row">
+          <input id="fileInput" type="file" accept=".xml,application/xml,text/xml" />
+          <button id="uploadBtn">Upload & Convert</button>
+          <button id="convertSample" class="secondary">Convert Sample</button>
+          <a id="downloadBtn" href="/api/downloadJson"><button class="secondary">Download JSON</button></a>
+        </div>
+        <div id="dropzone" class="dropzone">Drag & drop XML here</div>
+        <div class="status" id="status"></div>
+        <div class="footer-note">Max file size 5MB. Accepts .xml, text/xml, application/xml.</div>
+      </div>
+
+      <div class="panel" style="grid-column: 1 / -1;">
+        <h3>Result</h3>
+        <pre id="result">(No result yet)</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById('status');
+    const resultEl = document.getElementById('result');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const fileInput = document.getElementById('fileInput');
+    const convertSampleBtn = document.getElementById('convertSample');
+
+    function showStatus(msg) {
+      statusEl.textContent = msg;
+    }
+
+    uploadBtn.addEventListener('click', async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        alert('Please choose an XML file first.');
+        return;
+      }
+
+      const form = new FormData();
+      form.append('file', file);
+      showStatus('Uploading and converting...');
+      resultEl.textContent = '(processing...)';
+
+      try {
+        const res = await fetch('/api/xmlToJson/upload', { method: 'POST', body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Upload failed');
+        resultEl.textContent = JSON.stringify(data, null, 2);
+        showStatus('Done');
+      } catch (e) {
+        resultEl.textContent = '';
+        showStatus('Error: ' + e.message);
+      }
+    });
+
+    convertSampleBtn.addEventListener('click', async () => {
+      showStatus('Converting sample test.xml...');
+      resultEl.textContent = '(processing...)';
+      try {
+        const res = await fetch('/api/xmlToJson', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Conversion failed');
+        resultEl.textContent = JSON.stringify(data, null, 2);
+        showStatus('Done');
+      } catch (e) {
+        resultEl.textContent = '';
+        showStatus('Error: ' + e.message);
+      }
+    });
+
+    // Drag & drop support
+    const dropzone = document.getElementById('dropzone');
+    ;['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evt => {
+      dropzone.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); });
+    });
+    ;['dragenter', 'dragover'].forEach(evt => {
+      dropzone.addEventListener(evt, () => dropzone.classList.add('dragover'));
+    });
+    ;['dragleave', 'drop'].forEach(evt => {
+      dropzone.addEventListener(evt, () => dropzone.classList.remove('dragover'));
+    });
+    dropzone.addEventListener('drop', async e => {
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!file) return;
+      const form = new FormData();
+      form.append('file', file);
+      showStatus('Uploading and converting...');
+      resultEl.textContent = '(processing...)';
+      try {
+        const res = await fetch('/api/xmlToJson/upload', { method: 'POST', body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Upload failed');
+        resultEl.textContent = JSON.stringify(data, null, 2);
+        showStatus('Done');
+      } catch (e) {
+        resultEl.textContent = '';
+        showStatus('Error: ' + e.message);
+      }
+    });
+  </script>
+</body>
+
+</html>

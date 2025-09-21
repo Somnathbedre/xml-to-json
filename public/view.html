@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Converted JSON Viewer</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+
+<body>
+  <div class="container">
+    <div class="title">
+      <span class="badge">Viewer</span>
+      <h1>Latest Converted JSON</h1>
+    </div>
+    <div class="panel">
+      <div class="row">
+        <a href="/api/downloadJson"><button>Download JSON</button></a>
+        <a href="/"><button class="secondary">Back</button></a>
+      </div>
+      <pre id="out" style="margin-top:10px;">Loading...</pre>
+    </div>
+  </div>
+
+  <script>
+    async function load() {
+      try {
+        const res = await fetch('/api/lastJson');
+        if (!res.ok) throw new Error('No JSON available');
+        const data = await res.json();
+        document.getElementById('out').textContent = JSON.stringify(data, null, 2);
+      } catch (e) {
+        document.getElementById('out').textContent = 'Error: ' + e.message;
+      }
+    }
+    load();
+  </script>
+</body>
+
+</html>
